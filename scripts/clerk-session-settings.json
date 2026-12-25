@@ -1,0 +1,12 @@
+{
+  "session_settings": {
+    "inactivity_timeout": {
+      "enabled": true,
+      "duration_seconds": 2592000
+    },
+    "maximum_lifetime": {
+      "enabled": false,
+      "duration_seconds": 0
+    }
+  }
+}

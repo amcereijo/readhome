@@ -162,3 +162,37 @@ Notes:
   set -a; source .env.local; set +a
   npm run db:migrate-isbn
   ```
+
+## Clerk session lifetime
+
+Sessions are configured on the Clerk instance, not in the app code. The app runs with a **30-day sliding session**: a session expires after 30 days without activity, and every authenticated request refreshes it, so the 30 days are counted from the person's last use. Signing out still ends the session immediately.
+
+The policy lives in `scripts/clerk-session-settings.json` and is applied with the [Clerk CLI](https://clerk.com/docs/cli):
+
+```bash
+# Development instance
+clerk config patch --file scripts/clerk-session-settings.json
+
+# Production instance (needs a Clerk plan that allows custom session durations)
+clerk config patch --instance prod --file scripts/clerk-session-settings.json
+
+# Verify
+clerk config pull --keys session_settings
+clerk config pull --instance prod --keys session_settings
+```
+
+Expected values on both instances:
+
+```json
+{
+  "session_settings": {
+    "inactivity_timeout": { "enabled": true, "duration_seconds": 2592000 },
+    "maximum_lifetime": { "enabled": false, "duration_seconds": 0 }
+  }
+}
+```
+
+Notes:
+- The Hobby (free) plan fixes the session lifetime at 7 days and rejects custom session durations in production. The development instance accepts them for free; production needs a paid plan first (task 1.4 of the `2026-12-25-extend-session-lifetime` change).
+- Session lifetime changes only apply to sessions created after the change. Sessions that already exist keep the lifetime they were created with.
+- Rollback: patch `inactivity_timeout` back to `{ "enabled": false, "duration_seconds": 0 }` and `maximum_lifetime` back to `{ "enabled": true, "duration_seconds": 604800 }`.
