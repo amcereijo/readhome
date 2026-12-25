@@ -16,28 +16,6 @@ The system SHALL allow an unauthenticated person to create an account and SHALL 
 - **THEN** the system MUST NOT create a second account for that identity
 - **AND** the system informs them that the identity is already in use
 
-### Requirement: Signed-in session
-The system SHALL keep a signed-in person authenticated across requests until they sign out or until the session expires after 30 days of inactivity. The system SHALL extend the inactivity window on every authenticated use, so the 30 days are counted from the person's last activity, and SHALL NOT impose a separate maximum lifetime on a session that keeps being used.
-
-#### Scenario: Signed-in person stays signed in
-- **WHEN** a signed-in person returns to the app in the same session
-- **THEN** the system treats them as authenticated without requiring signup again
-
-#### Scenario: Activity extends the session
-- **WHEN** a signed-in person uses the app and comes back later
-- **THEN** the system treats them as authenticated as long as the gap is under 30 days
-- **AND** the system restarts the 30-day window from that last use
-
-#### Scenario: Session expires after inactivity
-- **WHEN** a signed-in person has not used the app for 30 days
-- **THEN** the system ends the session
-- **AND** subsequent requests treat them as unauthenticated
-
-#### Scenario: Sign out
-- **WHEN** a signed-in person signs out
-- **THEN** the system ends the session
-- **AND** subsequent requests treat them as unauthenticated
-
 ### Requirement: Unique username
 The system SHALL require each account to have exactly one unique username before the person can use the rest of the app. The username SHALL be unique among all accounts, compared case-insensitively. Error messages and instructions on the claim-username page SHALL be translated according to the active locale.
 
@@ -62,3 +40,20 @@ The system SHALL deny unauthenticated people access to any shelf, book, or frien
 - **WHEN** an unauthenticated person requests any shelf view
 - **THEN** the system MUST NOT show book data
 - **AND** the system prompts them to sign in using text in the active locale
+
+### Requirement: Session lifetime
+The system SHALL keep a signed-in person authenticated across requests until they sign out or until the session lifetime configured on the authentication instance expires. With the plan the instances currently run, a session lasts up to 7 days, so a person who has not used the app for 7 days is asked to sign in again.
+
+#### Scenario: Signed-in person stays signed in
+- **WHEN** a signed-in person returns to the app within the session lifetime
+- **THEN** the system treats them as authenticated without requiring signup again
+
+#### Scenario: Session expires after the configured lifetime
+- **WHEN** a signed-in person has not used the app for 7 days
+- **THEN** the system ends the session
+- **AND** subsequent requests treat them as unauthenticated
+
+#### Scenario: Sign out
+- **WHEN** a signed-in person signs out
+- **THEN** the system ends the session
+- **AND** subsequent requests treat them as unauthenticated
