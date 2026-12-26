@@ -9,9 +9,14 @@ export const users = sqliteTable(
     pendingInviteToken: text("pending_invite_token"),
     publicShelfToken: text("public_shelf_token"),
     publicShelfEnabled: text("public_shelf_enabled").notNull().default("0"),
+    publicRecapToken: text("public_recap_token"),
+    publicRecapEnabled: text("public_recap_enabled").notNull().default("0"),
     createdAt: text("created_at").notNull(),
   },
-  (table) => [uniqueIndex("users_public_shelf_token").on(table.publicShelfToken)],
+  (table) => [
+    uniqueIndex("users_public_shelf_token").on(table.publicShelfToken),
+    uniqueIndex("users_public_recap_token").on(table.publicRecapToken),
+  ],
 );
 
 export const books = sqliteTable("books", {

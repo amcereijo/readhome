@@ -110,6 +110,8 @@ function toUser(row: typeof users.$inferSelect) {
     pendingInviteToken: row.pendingInviteToken,
     publicShelfToken: row.publicShelfToken,
     publicShelfEnabled: row.publicShelfEnabled === "1",
+    publicRecapToken: row.publicRecapToken,
+    publicRecapEnabled: row.publicRecapEnabled === "1",
     createdAt: row.createdAt,
   };
 }

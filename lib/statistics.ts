@@ -111,3 +111,24 @@ export async function listFinishedYears(ownerId: string): Promise<number[]> {
   years.add(currentYear());
   return [...years];
 }
+
+export function defaultRecapYear(): number {
+  const now = new Date();
+  const year = now.getUTCFullYear();
+  const month = now.getUTCMonth() + 1;
+  return month <= 2 ? year - 1 : year;
+}
+
+export async function listBooksFinishedInYear(
+  ownerId: string,
+  year: number,
+): Promise<BookRecord[]> {
+  const books = await listBooks(ownerId, "read");
+  const yearPrefix = String(year);
+  return books
+    .filter(
+      (book): book is BookRecord & { finishedAt: string } =>
+        book.status === "read" && typeof book.finishedAt === "string" && book.finishedAt.startsWith(`${yearPrefix}-`),
+    )
+    .sort((a, b) => b.finishedAt.localeCompare(a.finishedAt));
+}

@@ -43,6 +43,13 @@
       "when": 1789851797243,
       "tag": "0005_add_public_shelf_share",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798227695750,
+      "tag": "0006_rare_ultimatum",
+      "breakpoints": true
     }
   ]
 }

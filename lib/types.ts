@@ -44,6 +44,8 @@ export type AppUser = {
   pendingInviteToken: string | null;
   publicShelfToken: string | null;
   publicShelfEnabled: boolean;
+  publicRecapToken: string | null;
+  publicRecapEnabled: boolean;
   createdAt: string;
 };
 

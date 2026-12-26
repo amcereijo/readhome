@@ -18,6 +18,8 @@ function toUser(row: typeof users.$inferSelect): AppUser {
     pendingInviteToken: row.pendingInviteToken,
     publicShelfToken: row.publicShelfToken,
     publicShelfEnabled: row.publicShelfEnabled === "1",
+    publicRecapToken: row.publicRecapToken,
+    publicRecapEnabled: row.publicRecapEnabled === "1",
     createdAt: row.createdAt,
   };
 }
@@ -66,6 +68,8 @@ export async function ensureUser(clerkId: string) {
     pendingInviteToken,
     publicShelfToken: null,
     publicShelfEnabled: "0",
+    publicRecapToken: null,
+    publicRecapEnabled: "0",
     createdAt: nowIso(),
   });
   const user = await getUserByClerkId(clerkId);
@@ -138,4 +142,58 @@ export async function disablePublicShelf(userId: string): Promise<void> {
     .update(users)
     .set({ publicShelfToken: null, publicShelfEnabled: "0" })
     .where(eq(users.id, userId));
+}
+
+export async function mintPublicRecapToken(userId: string): Promise<string> {
+  const token = crypto.randomUUID();
+  await db
+    .update(users)
+    .set({ publicRecapToken: token, publicRecapEnabled: "1" })
+    .where(eq(users.id, userId));
+  return token;
+}
+
+export async function rotatePublicRecapToken(userId: string): Promise<string> {
+  const token = crypto.randomUUID();
+  await db
+    .update(users)
+    .set({ publicRecapToken: token })
+    .where(eq(users.id, userId));
+  return token;
+}
+
+export async function disablePublicRecap(userId: string): Promise<void> {
+  await db
+    .update(users)
+    .set({ publicRecapToken: null, publicRecapEnabled: "0" })
+    .where(eq(users.id, userId));
+}
+
+export type PublicRecapSnapshot = {
+  owner: { id: string; username: string };
+  books: BookRecord[];
+};
+
+export async function getPublicRecapByToken(
+  token: string,
+  year: number,
+): Promise<PublicRecapSnapshot | null> {
+  const [row] = await db
+    .select({
+      id: users.id,
+      username: users.username,
+      publicRecapEnabled: users.publicRecapEnabled,
+    })
+    .from(users)
+    .where(and(eq(users.publicRecapToken, token), eq(users.publicRecapEnabled, "1")))
+    .limit(1);
+  if (!row || !row.username) return null;
+
+  const { listBooksFinishedInYear } = await import("./statistics");
+  const books = await listBooksFinishedInYear(row.id, year);
+
+  return {
+    owner: { id: row.id, username: row.username },
+    books,
+  };
 }
