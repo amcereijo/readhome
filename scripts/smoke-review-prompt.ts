@@ -1,3 +1,4 @@
+import "./smoke-env";
 import { eq } from "drizzle-orm";
 import { computeNextNote, createBook, deleteBook, getBook, updateBook } from "../lib/books";
 import { db } from "../lib/db";

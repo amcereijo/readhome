@@ -1,3 +1,4 @@
+import "./smoke-env";
 import { createBook } from "../lib/books";
 import { db } from "../lib/db";
 import { books, users } from "../lib/db/schema";

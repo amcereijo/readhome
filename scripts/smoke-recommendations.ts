@@ -1,4 +1,4 @@
-import path from "node:path";
+import "./smoke-env";
 import { createBook, deleteBook, listBooks } from "../lib/books";
 import { db } from "../lib/db";
 import { books, recommendations, users } from "../lib/db/schema";
@@ -11,15 +11,6 @@ import {
   listSent,
   sendRecommendation,
 } from "../lib/recommendations";
-
-const dbPath = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "app.db");
-if (!process.env.DATABASE_PATH && !process.env.TURSO_DATABASE_URL && !process.env.DATABASE_URL) {
-  throw new Error(
-    `smoke-recommendations: refusing to run against the default dev DB at ${dbPath}. ` +
-      "Set DATABASE_PATH to a disposable file (or use a Turso URL). " +
-      "This script deletes all rows from books, recommendations, and users in the target DB.",
-  );
-}
 
 async function insertUser(username: string) {
   const user = {

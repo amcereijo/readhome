@@ -1,3 +1,4 @@
+import "./smoke-env";
 import { createBook, deleteBook, getBook, listBooks, updateBook } from "../lib/books";
 import {
   acceptFriendship,
@@ -67,6 +68,7 @@ async function main() {
     finishedAt: created.finishedAt,
     abandonedAt: created.abandonedAt,
     note: "still thinking about it",
+    oldStatus: created.status,
   });
   const moved = await getBook(bookId);
   if (!moved || moved.status !== "read" || moved.finishedAt !== today || !moved.startedAt) {
