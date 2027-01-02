@@ -6,7 +6,10 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { Button, ErrorMessage, Input, Label } from "./ui";
 
 export function ClaimUsernameForm({ dictionary }: { dictionary: Dictionary }) {
-  const [state, action, pending] = useActionState(claimUsernameAction, { error: null as string | null });
+  const [state, action, pending] = useActionState(claimUsernameAction, {
+    error: null as string | null,
+    success: false,
+  });
   const errorText = state?.error ? translateError(dictionary, state.error) : null;
 
   return (
@@ -29,6 +32,7 @@ export function ClaimUsernameForm({ dictionary }: { dictionary: Dictionary }) {
         className="w-full"
         loading={pending}
         loadingText={dictionary.claimUsername.saving}
+        disabled={pending}
       >
         {dictionary.claimUsername.saveUsername}
       </Button>

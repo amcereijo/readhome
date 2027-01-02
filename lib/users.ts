@@ -61,17 +61,26 @@ export async function ensureUser(clerkId: string) {
 
   const jar = await cookies();
   const pendingInviteToken = jar.get(INVITE_COOKIE)?.value ?? null;
-  await db.insert(users).values({
-    id: crypto.randomUUID(),
-    clerkId,
-    username: null,
-    pendingInviteToken,
-    publicShelfToken: null,
-    publicShelfEnabled: "0",
-    publicRecapToken: null,
-    publicRecapEnabled: "0",
-    createdAt: nowIso(),
-  });
+  const id = crypto.randomUUID();
+  try {
+    await db.insert(users).values({
+      id,
+      clerkId,
+      username: null,
+      pendingInviteToken,
+      publicShelfToken: null,
+      publicShelfEnabled: "0",
+      publicRecapToken: null,
+      publicRecapEnabled: "0",
+      createdAt: nowIso(),
+    });
+  } catch (error) {
+    // If a concurrent request created the user first, re-read and return it.
+    const concurrent = await getUserByClerkId(clerkId);
+    if (concurrent) return { user: concurrent, created: false };
+    throw error;
+  }
+
   const user = await getUserByClerkId(clerkId);
   if (!user) {
     throw new Error("User not found immediately after creation");
