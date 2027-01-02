@@ -86,3 +86,71 @@ export const recommendations = sqliteTable("recommendations", {
   acceptedAt: text("accepted_at"),
   dismissedAt: text("dismissed_at"),
 });
+
+export const bookClubs = sqliteTable(
+  "book_clubs",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    description: text("description"),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => users.id),
+    publicToken: text("public_token"),
+    publicViewEnabled: text("public_view_enabled").notNull().default("0"),
+    externalCommentEnabled: text("external_comment_enabled").notNull().default("0"),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [uniqueIndex("book_clubs_public_token").on(table.publicToken)],
+);
+
+export const bookClubMembers = sqliteTable(
+  "book_club_members",
+  {
+    id: text("id").primaryKey(),
+    clubId: text("club_id")
+      .notNull()
+      .references(() => bookClubs.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id),
+    role: text("role").notNull(),
+    status: text("status").notNull(),
+    invitedById: text("invited_by_id").references(() => users.id),
+    createdAt: text("created_at").notNull(),
+    respondedAt: text("responded_at"),
+  },
+  (table) => [uniqueIndex("book_club_members_club_user").on(table.clubId, table.userId)],
+);
+
+export const bookClubBooks = sqliteTable("book_club_books", {
+  id: text("id").primaryKey(),
+  clubId: text("club_id")
+    .notNull()
+    .references(() => bookClubs.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  author: text("author"),
+  metadataJson: text("metadata_json").notNull().default("{}"),
+  status: text("status").notNull(),
+  proposedById: text("proposed_by_id")
+    .notNull()
+    .references(() => users.id),
+  createdAt: text("created_at").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
+
+export const bookClubComments = sqliteTable("book_club_comments", {
+  id: text("id").primaryKey(),
+  clubId: text("club_id")
+    .notNull()
+    .references(() => bookClubs.id, { onDelete: "cascade" }),
+  bookId: text("book_id")
+    .notNull()
+    .references(() => bookClubBooks.id, { onDelete: "cascade" }),
+  chapterLabel: text("chapter_label"),
+  body: text("body").notNull(),
+  userId: text("user_id").references(() => users.id),
+  externalNickname: text("external_nickname"),
+  createdAt: text("created_at").notNull(),
+  editedAt: text("edited_at"),
+});

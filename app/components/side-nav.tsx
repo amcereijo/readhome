@@ -55,6 +55,11 @@ function buildItems(
       isActive: pathname.startsWith("/recommendations"),
       badge: unreadRecommendations > 0 ? unreadRecommendations : null,
     },
+    {
+      href: "/clubs",
+      label: dictionary.nav.clubs,
+      isActive: pathname.startsWith("/clubs"),
+    },
   ];
 }
 
@@ -193,12 +198,20 @@ export function SideNav({
   );
 }
 
-export function SideNavDesktop({
+function useClientPathname(): string {
+  // usePathname() resolves on the server for dynamically rendered routes, so
+  // the server HTML and the client's first render agree — unlike the previous
+  // useSyncExternalStore-based hook, whose client snapshot differs from its
+  // server snapshot at hydration and triggered hydration mismatch errors.
+  return usePathname() ?? "";
+}
+
+function StableNavLinks({
   dictionary,
   unreadRecommendations,
   incomingPendingRequests,
 }: SideNavProps) {
-  const pathname = usePathname();
+  const pathname = useClientPathname();
   const items = buildItems(
     pathname,
     dictionary,
@@ -207,14 +220,22 @@ export function SideNavDesktop({
   );
 
   return (
+    <>
+      {items.map((item) => (
+        <li key={item.href}>
+          <NavLink item={item} />
+        </li>
+      ))}
+    </>
+  );
+}
+
+export function SideNavDesktop(props: SideNavProps) {
+  return (
     <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-56 shrink-0 border-r border-zinc-200 bg-white/60 px-3 py-6 sm:block">
-      <nav aria-label={dictionary.nav.menu}>
+      <nav aria-label={props.dictionary.nav.menu}>
         <ul className="flex flex-col gap-1">
-          {items.map((item) => (
-            <li key={item.href}>
-              <NavLink item={item} />
-            </li>
-          ))}
+          <StableNavLinks {...props} />
         </ul>
       </nav>
     </aside>
